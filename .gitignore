@@ -1,5 +1,9 @@
-﻿node_modules
-dist
-.env
-.env.*
-!.env.example
+node_modules/
+.vercel/
+.tanstack/
+dist/
+.grok/
+.node_modules.lock
+screenshots/
+artifacts/
+*.log
