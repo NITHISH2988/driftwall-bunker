@@ -1,10 +1,9 @@
 node_modules/
 .vercel/
 .tanstack/
+dist/
 .grok/
-.env
-.env.*
-!.env.example
-work-build.log
+.node_modules.lock
+screenshots/
+artifacts/
 *.log
-AGENTS.md
