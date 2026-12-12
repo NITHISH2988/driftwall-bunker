@@ -9,13 +9,13 @@ export const Route = createRootRoute({
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: `${APP_NAME} — Multi-language compiler` },
+      { title: `${APP_NAME} — Your ideas, ready to run` },
       {
         name: "description",
         content:
-          "A focused online compiler for C, C++, Python, Java, Go, Rust, and more. Pick a language and run code in a hosted sandbox.",
+          "Try a new language, test an idea, and write code in one focused workspace. Kiln brings 33 language toolchains together.",
       },
-      { name: "theme-color", content: "#10110f" },
+      { name: "theme-color", content: "#090713" },
     ],
     links: [
       { rel: "icon", type: "image/svg+xml", href: "/favicon.svg" },

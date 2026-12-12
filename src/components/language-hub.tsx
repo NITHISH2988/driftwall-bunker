@@ -1,8 +1,10 @@
-import { ArrowDown, ArrowRight, Braces, Code2, Search, ShieldCheck, Sparkles, Terminal } from "lucide-react";
-import { useMemo, useState } from "react";
+import { ArrowDown, ArrowRight, ArrowUpRight, Braces, Check, Command, Search, ShieldCheck, Terminal } from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
+import { languageCompletions, type LanguageCompletion } from "@/lib/language-completions";
 
 export type CatalogLanguage = "Bash script" | "C" | "C++" | "C#" | "Crystal" | "D" | "Elixir" | "Erlang" | "Go" | "Groovy" | "Haskell" | "Java" | "JavaScript" | "Julia" | "Lazy K" | "Lisp" | "Lua" | "Nim" | "OCaml" | "Pascal" | "Perl" | "PHP" | "Pony" | "Python" | "R" | "Ruby" | "Rust" | "Scala" | "SQL" | "Swift" | "TypeScript" | "Vim script" | "Zig";
-export type Language = { id: string; name: string; logo: string; code: string; compiler: CatalogLanguage };
+export type RunnerType = "wasm" | "onlinecompiler" | "wandbox";
+export type Language = { id: string; name: string; logo: string; code: string; compiler: CatalogLanguage; slug: string; starterCode: string; runnerType: RunnerType; compilerId?: string; completions: LanguageCompletion[] };
 
 const iconSlugs: Record<string, string> = {
   bash: "bash", c: "c", cpp: "cplusplus",
@@ -21,7 +23,7 @@ export function LanguageMark({ language }: { language: Language }) {
   </span>;
 }
 
-const languages: Language[] = [
+const languageDefinitions: Array<Omit<Language, "slug" | "starterCode" | "runnerType" | "compilerId" | "completions">> = [
   { id: "cpp", name: "C++", logo: "C++", compiler: "C++", code: `#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{4, 8, 15, 16, 23, 42};\n    for (const auto value : values) {\n        std::cout << value << "\\n";\n    }\n}`, },
   { id: "c", name: "C", logo: "C", compiler: "C", code: `#include <stdio.h>\n\nint main(void) {\n    puts("Hello from C");\n    return 0;\n}` },
   { id: "python", name: "Python", logo: "Py", compiler: "Python", code: `def fibonacci(limit):\n    a, b = 0, 1\n    for _ in range(limit):\n        print(a)\n        a, b = b, a + b\n\nfibonacci(10)` },
@@ -57,23 +59,49 @@ const languages: Language[] = [
   { id: "zig", name: "Zig", logo: "Zg", compiler: "Zig", code: `const std = @import("std");\n\npub fn main() void {\n    std.debug.print("Hello from Zig\\n", .{});\n}` },
 ];
 
+const compilerIds: Partial<Record<string, string>> = {
+  bash: "bash-5.2", c: "gcc-15", cpp: "g++-15", csharp: "dotnet-csharp-10", crystal: "crystal-1.22", d: "ldc-1.43", elixir: "elixir-1.20", erlang: "erlang-29", go: "go-1.26", groovy: "groovy-6.0", haskell: "haskell-9.12", java: "openjdk-25", javascript: "nodejs-24", julia: "julia-1.13", lisp: "sbcl-2.6", lua: "lua-5.5", nim: "nim-2.2", ocaml: "ocaml-5.4", pascal: "fpc-3.2", perl: "perl-5.44", php: "php-8.5", python: "python-3.14", r: "r-4.6", ruby: "ruby-4.0", rust: "rust-1.93", scala: "scala-3.10", sql: "sqlite-3", swift: "swift-6.4", typescript: "typescript-deno", zig: "zig-0.17",
+};
+const browserRunners = new Set(["javascript", "typescript", "python"]);
+const languages: Language[] = languageDefinitions.map((language) => ({
+  ...language,
+  slug: language.id,
+  starterCode: language.code,
+  runnerType: browserRunners.has(language.id) ? "wasm" : compilerIds[language.id] ? "onlinecompiler" : "wandbox",
+  compilerId: compilerIds[language.id],
+  completions: languageCompletions[language.id] ?? [],
+}));
+
 export function getLanguage(id: string) { return languages.find((language) => language.id === id) ?? languages[7]!; }
 
 export function LanguageHub({ onSelect }: { onSelect: (language: Language) => void }) {
   const [query, setQuery] = useState("");
+  const searchRef = useRef<HTMLInputElement>(null);
   const visible = useMemo(() => languages.filter((language) => `${language.name} ${language.id} ${language.compiler}`.toLowerCase().includes(query.trim().toLowerCase())), [query]);
+  useEffect(() => {
+    const onShortcut = (event: KeyboardEvent) => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
+        event.preventDefault();
+        searchRef.current?.focus();
+      }
+    };
+    window.addEventListener("keydown", onShortcut);
+    return () => window.removeEventListener("keydown", onShortcut);
+  }, []);
 
-  return <main className="hub-shell">
-    <header className="hub-nav"><a className="brand" href="#"><span className="brand-mark"><Terminal size={18} /></span> kiln<span className="brand-dot">.</span></a><div className="nav-center"><span className="live-dot" /> CODE, RUN, LEARN</div><a className="nav-link" href="#languages">Browse languages <ArrowDown size={14} /></a></header>
-    <section className="hero">
-      <div className="hero-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR NEXT IDEA STARTS HERE</div><h1>Make something.<br /><span>Run it here.</span></h1><p className="hero-intro">Write a little code, try a new language, or work through an idea. Pick a compiler and get a clean workspace.</p><a className="hero-cta" href="#languages">Pick a language <ArrowDown size={16} /></a><div className="hero-proof"><ShieldCheck size={15} /><span>Runs in a hosted sandbox</span><i /> <span>Output beside your code</span></div></div>
-      <div className="hero-visual" aria-hidden="true"><div className="visual-glow" /><div className="code-window"><div className="window-bar"><div className="window-dots"><i /><i /><i /></div><span>main.cpp</span><span className="window-ready"><span /> READY</span></div><div className="code-sample"><div><b>01</b><span><em>#include</em> &lt;iostream&gt;</span></div><div><b>02</b><span /></div><div><b>03</b><span><em>int</em> main() {'{'}</span></div><div><b>04</b><span>  std::cout &lt;&lt; <strong>"Hello, world!"</strong>;</span></div><div><b>05</b><span>  <em>return</em> <strong>0</strong>;</span></div><div><b>06</b><span>{'}'}</span></div></div><div className="terminal-row"><span className="terminal-prompt">›</span><span>Compilation finished</span><span className="terminal-time">0.08s</span></div><div className="language-orbit orbit-one"><span>C++</span><i>C</i><i>Py</i></div><div className="language-orbit orbit-two"><i>Go</i><span>Rs</span><i>JS</i></div></div></div>
+  return <main className="kiln-home">
+    <header className="kiln-nav"><a className="kiln-wordmark" href="/" aria-label="Kiln home"><span className="kiln-symbol"><Terminal size={17} /></span><span>kiln<span>.</span></span></a><nav aria-label="Main navigation"><a href="#languages">Languages</a><a href="#how-it-works">How it works</a></nav><div className="kiln-nav-actions"><a className="signin-link" href="/login">Sign in</a><a className="nav-start" href="#languages">Open a workspace <ArrowUpRight size={14} /></a></div></header>
+    <section className="kiln-hero">
+      <div className="hero-grid-glow" aria-hidden="true" />
+      <div className="kiln-hero-copy"><div className="hero-eyebrow"><span className="live-dot" /> A LITTLE SPACE TO BUILD</div><h1>Make room.<br /><em>What if?</em></h1><p>Try a new language, test a thought, and see where it goes. Your next idea has a place to run.</p><div className="hero-actions"><a className="hero-primary" href="#languages">Choose a language <ArrowRight size={16} /></a><a className="hero-secondary" href="#how-it-works">Take a look <ArrowDown size={14} /></a></div><div className="hero-trust"><span><Check size={13} /> No setup needed</span><i /><span><Check size={13} /> Output beside your code</span></div></div>
+      <div className="hero-stage" aria-label="Illustrative code editor preview"><div className="stage-orbit stage-orbit-a"/><div className="stage-orbit stage-orbit-b"/><div className="stage-glow"/><div className="stage-editor"><div className="stage-top"><div className="stage-dots"><i/><i/><i/></div><span>playground / hello.cpp</span><span className="stage-ready"><i/>READY</span></div><div className="stage-body"><div className="stage-lines"><span>01</span><span>02</span><span>03</span><span>04</span><span>05</span><span>06</span><span>07</span></div><pre><span className="syntax-purple">#include</span> &lt;iostream&gt;{"\n\n"}<span className="syntax-blue">int</span> main() {'{'}{"\n"}  std::cout &lt;&lt; <span className="syntax-green">"Hello, world!"</span> &lt;&lt; std::endl;{"\n"}  <span className="syntax-purple">return</span> <span className="syntax-gold">0</span>;{"\n"}{'}'}</pre></div><div className="stage-output"><span className="output-label"><i/> SAMPLE OUTPUT</span><code>Hello, world!</code><span className="output-time">C++</span></div><div className="stage-float stage-float-one"><span className="float-icon float-cpp">C++</span><span><b>33 languages</b><small>One calm workspace</small></span></div><div className="stage-float stage-float-two"><span className="float-icon float-check"><Check size={15}/></span><span><b>Ready to run</b><small>Start with an example</small></span></div></div></div>
     </section>
-    <section id="languages" className="language-section"><div className="section-top"><div><div className="section-kicker">CHOOSE YOUR TOOL</div><h2>What do you want to code in?</h2><p>Start with an example, then make it your own.</p></div><label className="language-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search languages" aria-label="Search languages" /></label></div>
-      <div className="language-grid">{visible.map((language, index) => <button className="language-card" key={language.id} onClick={() => onSelect(language)}><LanguageMark language={language} /><span className="language-card-copy"><strong>{language.name}</strong><small>{language.compiler} toolchain</small></span><span className="card-arrow"><ArrowRight size={16} /></span><span className="card-index">{String(index + 1).padStart(2, "0")}</span></button>)}</div>
-      {!visible.length && <div className="empty-search"><Braces size={20} /> No matching language in the current compiler catalog.</div>}
-      <div className="catalog-note"><Code2 size={16} /><span>Choose from 33 language toolchains. Availability can vary by hosted compiler.</span><span className="catalog-note-tail">Pick one to start <ArrowRight size={14} /></span></div>
+    <section className="home-signals" id="how-it-works"><div><strong>01</strong><span><b>Pick your language</b><small>Choose from familiar favorites or try something new.</small></span></div><div><strong>02</strong><span><b>Start with a sketch</b><small>Every workspace opens with a useful starting point.</small></span></div><div><strong>03</strong><span><b>Run it and keep going</b><small>Code, input, and output stay in one clear view.</small></span></div></section>
+    <section id="languages" className="kiln-language-section"><div className="language-heading"><div><div className="language-kicker"><Command size={13}/> THE LANGUAGE SHELF</div><h2>What are we making today?</h2><p>Choose a language and jump straight into the work.</p></div><label className="kiln-search"><Search size={16}/><input ref={searchRef} value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find your language" aria-label="Search languages"/><kbd>Ctrl K</kbd></label></div>
+      <div className="kiln-language-grid">{visible.map((language, index) => <button className="kiln-language-card" key={language.id} onClick={() => onSelect(language)}><LanguageMark language={language}/><span className="kiln-language-copy"><strong>{language.name}</strong><small>{language.runnerType === "wasm" ? "Runs in your browser" : "Compiler workspace"}</small></span><span className="kiln-language-arrow"><ArrowUpRight size={15}/></span><span className="kiln-card-number">{String(index+1).padStart(2,"0")}</span></button>)}</div>
+      {!visible.length && <div className="kiln-empty-search"><Braces size={19}/>Nothing here yet. Try a shorter search.</div>}
+      <div className="kiln-catalog-foot"><span><ShieldCheck size={15}/> Each language opens in its own focused workspace.</span><span>33 languages <span className="catalog-separator">·</span> pick one and begin</span></div>
     </section>
-    <footer className="hub-footer"><span>kiln<span className="brand-dot">.</span> <span className="footer-muted">A calmer place to compile.</span></span><span className="footer-meta">Built for the curious <span>✳</span></span></footer>
+    <footer className="kiln-home-footer"><a className="kiln-wordmark" href="/" aria-label="Kiln home"><span className="kiln-symbol"><Terminal size={15}/></span><span>kiln<span>.</span></span></a><span>A little space to build.</span><a href="/login">Sign in <ArrowUpRight size={13}/></a></footer>
   </main>;
 }
