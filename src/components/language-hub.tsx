@@ -1,8 +1,25 @@
 import { ArrowDown, ArrowRight, Braces, Code2, Search, ShieldCheck, Sparkles, Terminal } from "lucide-react";
 import { useMemo, useState } from "react";
 
-export type CatalogLanguage = "Bash script" | "C" | "C++" | "C#" | "CPP" | "Crystal" | "D" | "Elixir" | "Erlang" | "Go" | "Groovy" | "Haskell" | "Java" | "JavaScript" | "Julia" | "Lazy K" | "Lisp" | "Lua" | "Nim" | "OCaml" | "Pascal" | "Perl" | "PHP" | "Pony" | "Python" | "R" | "Ruby" | "Rust" | "Scala" | "SQL" | "Swift" | "TypeScript" | "Vim script" | "Zig";
+export type CatalogLanguage = "Bash script" | "C" | "C++" | "C#" | "Crystal" | "D" | "Elixir" | "Erlang" | "Go" | "Groovy" | "Haskell" | "Java" | "JavaScript" | "Julia" | "Lazy K" | "Lisp" | "Lua" | "Nim" | "OCaml" | "Pascal" | "Perl" | "PHP" | "Pony" | "Python" | "R" | "Ruby" | "Rust" | "Scala" | "SQL" | "Swift" | "TypeScript" | "Vim script" | "Zig";
 export type Language = { id: string; name: string; logo: string; code: string; compiler: CatalogLanguage };
+
+const iconSlugs: Record<string, string> = {
+  bash: "bash", c: "c", cpp: "cplusplus",
+  csharp: "csharp", crystal: "crystal", elixir: "elixir", erlang: "erlang",
+  go: "go", groovy: "groovy", haskell: "haskell", java: "java",
+  javascript: "javascript", julia: "julia", lua: "lua",
+  nim: "nim", ocaml: "ocaml", perl: "perl", php: "php", python: "python",
+  r: "r", ruby: "ruby", rust: "rust", scala: "scala", swift: "swift",
+  typescript: "typescript", vimscript: "vim", zig: "zig",
+};
+
+export function LanguageMark({ language }: { language: Language }) {
+  const slug = iconSlugs[language.id];
+  return <span className={`language-logo logo-${language.id}`} aria-hidden="true">
+    {slug ? <img src={`/language-logos/${slug}.svg`} alt="" /> : language.logo}
+  </span>;
+}
 
 const languages: Language[] = [
   { id: "cpp", name: "C++", logo: "C++", compiler: "C++", code: `#include <iostream>\n#include <vector>\n\nint main() {\n    std::vector<int> values{4, 8, 15, 16, 23, 42};\n    for (const auto value : values) {\n        std::cout << value << "\\n";\n    }\n}`, },
@@ -10,7 +27,7 @@ const languages: Language[] = [
   { id: "python", name: "Python", logo: "Py", compiler: "Python", code: `def fibonacci(limit):\n    a, b = 0, 1\n    for _ in range(limit):\n        print(a)\n        a, b = b, a + b\n\nfibonacci(10)` },
   { id: "javascript", name: "JavaScript", logo: "JS", compiler: "JavaScript", code: `const languages = ["C++", "Python", "Rust"];\n\nfor (const language of languages) {\n  console.log("Hello, " + language + "!");\n}` },
   { id: "typescript", name: "TypeScript", logo: "TS", compiler: "TypeScript", code: `type Language = { name: string; compiled: boolean };\n\nconst language: Language = { name: "TypeScript", compiled: true };\nconsole.log(language);` },
-  { id: "java", name: "Java", logo: "Jv", compiler: "Java", code: `public class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java");\n    }\n}` },
+  { id: "java", name: "Java", logo: "Jv", compiler: "Java", code: `class Main {\n    public static void main(String[] args) {\n        System.out.println("Hello from Java");\n    }\n}` },
   { id: "go", name: "Go", logo: "Go", compiler: "Go", code: `package main\n\nimport "fmt"\n\nfunc main() {\n    fmt.Println("Hello from Go")\n}` },
   { id: "rust", name: "Rust", logo: "Rs", compiler: "Rust", code: `fn main() {\n    let stages = ["lex", "parse", "typecheck", "codegen"];\n    for (index, stage) in stages.iter().enumerate() {\n        println!("{:>2}  {stage}", index + 1);\n    }\n}` },
   { id: "csharp", name: "C#", logo: "C#", compiler: "C#", code: `using System;\n\nclass Program {\n    static void Main() {\n        Console.WriteLine("Hello from C#");\n    }\n}` },
@@ -22,7 +39,6 @@ const languages: Language[] = [
   { id: "scala", name: "Scala", logo: "Sc", compiler: "Scala", code: `object Main {\n  def main(args: Array[String]): Unit =\n    List(1, 2, 3, 4).map(_ * 2).foreach(println)\n}` },
   { id: "r", name: "R", logo: "R", compiler: "R", code: `values <- c(3, 5, 8, 13, 21)\nprint(mean(values))\nprint(summary(values))` },
   { id: "d", name: "D", logo: "D", compiler: "D", code: `import std.stdio;\n\nvoid main() {\n    writeln("Hello from D");\n}` },
-  { id: "cpp-preprocessor", name: "C++ preprocessor", logo: "CPP", compiler: "CPP", code: `#define GREETING "Hello from the C++ preprocessor"\nGREETING` },
   { id: "bash", name: "Bash", logo: "$_", compiler: "Bash script", code: `#!/usr/bin/env bash\nfor language in Python C++ Rust; do\n  echo "Hello from $language"\ndone` },
   { id: "crystal", name: "Crystal", logo: "Cr", compiler: "Crystal", code: `numbers = [2, 4, 8, 16]\nputs numbers.map { |n| n * 2 }` },
   { id: "elixir", name: "Elixir", logo: "Ex", compiler: "Elixir", code: `1..5\n|> Enum.map(&(&1 * &1))\n|> Enum.each(&IO.puts/1)` },
@@ -48,15 +64,15 @@ export function LanguageHub({ onSelect }: { onSelect: (language: Language) => vo
   const visible = useMemo(() => languages.filter((language) => `${language.name} ${language.id} ${language.compiler}`.toLowerCase().includes(query.trim().toLowerCase())), [query]);
 
   return <main className="hub-shell">
-    <header className="hub-nav"><a className="brand" href="#"><span className="brand-mark"><Terminal size={18} /></span> kiln<span className="brand-dot">.</span></a><div className="nav-center"><span className="live-dot" /> MULTI-LANGUAGE PLAYGROUND</div><a className="nav-link" href="#languages">Explore languages <ArrowDown size={14} /></a></header>
+    <header className="hub-nav"><a className="brand" href="#"><span className="brand-mark"><Terminal size={18} /></span> kiln<span className="brand-dot">.</span></a><div className="nav-center"><span className="live-dot" /> CODE, RUN, LEARN</div><a className="nav-link" href="#languages">Browse languages <ArrowDown size={14} /></a></header>
     <section className="hero">
-      <div className="hero-copy"><div className="eyebrow"><Sparkles size={14} /> ONE WORKSPACE. MANY LANGUAGES.</div><h1>Ideas in.<br /><span>Code out.</span></h1><p className="hero-intro">A focused place to write, compile, and run code. Pick a language and get straight to the work.</p><a className="hero-cta" href="#languages">Choose your language <ArrowDown size={16} /></a><div className="hero-proof"><ShieldCheck size={15} /><span>Sandboxed execution</span><i /> <span>Instant compiler output</span></div></div>
+      <div className="hero-copy"><div className="eyebrow"><Sparkles size={14} /> YOUR NEXT IDEA STARTS HERE</div><h1>Make something.<br /><span>Run it here.</span></h1><p className="hero-intro">Write a little code, try a new language, or work through an idea. Pick a compiler and get a clean workspace.</p><a className="hero-cta" href="#languages">Pick a language <ArrowDown size={16} /></a><div className="hero-proof"><ShieldCheck size={15} /><span>Runs in a hosted sandbox</span><i /> <span>Output beside your code</span></div></div>
       <div className="hero-visual" aria-hidden="true"><div className="visual-glow" /><div className="code-window"><div className="window-bar"><div className="window-dots"><i /><i /><i /></div><span>main.cpp</span><span className="window-ready"><span /> READY</span></div><div className="code-sample"><div><b>01</b><span><em>#include</em> &lt;iostream&gt;</span></div><div><b>02</b><span /></div><div><b>03</b><span><em>int</em> main() {'{'}</span></div><div><b>04</b><span>  std::cout &lt;&lt; <strong>"Hello, world!"</strong>;</span></div><div><b>05</b><span>  <em>return</em> <strong>0</strong>;</span></div><div><b>06</b><span>{'}'}</span></div></div><div className="terminal-row"><span className="terminal-prompt">›</span><span>Compilation finished</span><span className="terminal-time">0.08s</span></div><div className="language-orbit orbit-one"><span>C++</span><i>C</i><i>Py</i></div><div className="language-orbit orbit-two"><i>Go</i><span>Rs</span><i>JS</i></div></div></div>
     </section>
-    <section id="languages" className="language-section"><div className="section-top"><div><div className="section-kicker">THE WORKSPACE</div><h2>What are we building in?</h2><p>Choose a language to open a ready-to-run workspace.</p></div><label className="language-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Find a language" aria-label="Find a language" /></label></div>
-      <div className="language-grid">{visible.map((language, index) => <button className="language-card" key={language.id} onClick={() => onSelect(language)}><span className={`language-logo logo-${language.id}`}>{language.logo}</span><span className="language-card-copy"><strong>{language.name}</strong><small>{language.compiler} compiler</small></span><span className="card-arrow"><ArrowRight size={16} /></span><span className="card-index">{String(index + 1).padStart(2, "0")}</span></button>)}</div>
+    <section id="languages" className="language-section"><div className="section-top"><div><div className="section-kicker">CHOOSE YOUR TOOL</div><h2>What do you want to code in?</h2><p>Start with an example, then make it your own.</p></div><label className="language-search"><Search size={16} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search languages" aria-label="Search languages" /></label></div>
+      <div className="language-grid">{visible.map((language, index) => <button className="language-card" key={language.id} onClick={() => onSelect(language)}><LanguageMark language={language} /><span className="language-card-copy"><strong>{language.name}</strong><small>{language.compiler} toolchain</small></span><span className="card-arrow"><ArrowRight size={16} /></span><span className="card-index">{String(index + 1).padStart(2, "0")}</span></button>)}</div>
       {!visible.length && <div className="empty-search"><Braces size={20} /> No matching language in the current compiler catalog.</div>}
-      <div className="catalog-note"><Code2 size={16} /><span>34 hosted language toolchains are available in this compiler catalog.</span><span className="catalog-note-tail">Pick one to start <ArrowRight size={14} /></span></div>
+      <div className="catalog-note"><Code2 size={16} /><span>Choose from 33 language toolchains. Availability can vary by hosted compiler.</span><span className="catalog-note-tail">Pick one to start <ArrowRight size={14} /></span></div>
     </section>
     <footer className="hub-footer"><span>kiln<span className="brand-dot">.</span> <span className="footer-muted">A calmer place to compile.</span></span><span className="footer-meta">Built for the curious <span>✳</span></span></footer>
   </main>;

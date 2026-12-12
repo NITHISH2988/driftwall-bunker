@@ -4,6 +4,15 @@ import { z } from "zod";
 const PLAYGROUND = "https://play.rust-lang.org";
 const WANDBOX = "https://wandbox.org/api";
 const MAX_CODE = 64_000;
+const CATALOG_TTL_MS = 15 * 60 * 1000;
+
+let compilerCatalogCache: {
+  expiresAt: number;
+  compilers: Array<{ name: string; language: string; version: string }>;
+} | null = null;
+let compilerCatalogRequest: Promise<
+  Array<{ name: string; language: string; version: string }>
+> | null = null;
 
 export type PlayResult = {
   success: boolean;
@@ -11,6 +20,7 @@ export type PlayResult = {
   stdout: string;
   stderr: string;
   code?: string;
+  durationMs?: number;
 };
 
 const channel = z.enum(["stable", "beta", "nightly"]);
@@ -18,23 +28,24 @@ const edition = z.enum(["2015", "2018", "2021", "2024"]);
 const mode = z.enum(["debug", "release"]);
 const crateType = z.enum(["bin", "lib"]);
 const code = z.string().min(1).max(MAX_CODE);
-const catalogLanguage = z.enum(["Bash script", "C", "C++", "C#", "CPP", "Crystal", "D", "Elixir", "Erlang", "Go", "Groovy", "Haskell", "Java", "JavaScript", "Julia", "Lazy K", "Lisp", "Lua", "Nim", "OCaml", "Pascal", "Perl", "PHP", "Pony", "Python", "R", "Ruby", "Rust", "Scala", "SQL", "Swift", "TypeScript", "Vim script", "Zig"]);
+const stdinSchema = z.string().max(16_000).default("");
+const catalogLanguage = z.enum(["Bash script", "C", "C++", "C#", "Crystal", "D", "Elixir", "Erlang", "Go", "Groovy", "Haskell", "Java", "JavaScript", "Julia", "Lazy K", "Lisp", "Lua", "Nim", "OCaml", "Pascal", "Perl", "PHP", "Pony", "Python", "R", "Ruby", "Rust", "Scala", "SQL", "Swift", "TypeScript", "Vim script", "Zig"]);
 
 export const runCatalogLanguage = createServerFn({ method: "POST" })
-  .validator((input: unknown) => z.object({ language: catalogLanguage, code }).parse(input))
+  .validator((input: unknown) =>
+    z.object({ language: catalogLanguage, code, stdin: stdinSchema }).parse(input),
+  )
   .handler(async ({ data }) => {
     try {
-      const signal = AbortSignal.timeout(28_000);
-      const catalogResponse = await fetch(`${WANDBOX}/list.json`, { signal });
-      if (!catalogResponse.ok) throw new Error(`Compiler catalog returned HTTP ${catalogResponse.status}.`);
-      const compilers = await catalogResponse.json() as Array<{ name: string; language: string; version: string }>;
+      const compilers = await getCompilerCatalog();
       const compiler = compilers.find((entry) => entry.language === data.language && !/head|experimental/i.test(entry.name));
       if (!compiler) return fail("Unavailable", `No stable ${data.language} compiler is currently available.`);
+      const startedAt = performance.now();
       const response = await fetch(`${WANDBOX}/compile.json`, {
         method: "POST",
         headers: { "content-type": "application/json" },
-        signal,
-        body: JSON.stringify({ compiler: compiler.name, code: data.code, save: false, stdin: "" }),
+        signal: AbortSignal.timeout(22_000),
+        body: JSON.stringify({ compiler: compiler.name, code: data.code, save: false, stdin: data.stdin }),
       });
       const result = await response.json() as {
         status?: string; compiler_error?: string;
@@ -50,14 +61,44 @@ export const runCatalogLanguage = createServerFn({ method: "POST" })
         exitDetail: `${data.language} · ${compiler.version}`,
         stdout: cap(result.program_output ?? ""),
         stderr: cap(stderr),
+        durationMs: Math.max(1, Math.round(performance.now() - startedAt)),
       } satisfies PlayResult;
     } catch (error) {
       const timedOut = error instanceof Error && error.name === "TimeoutError";
       return fail(timedOut ? "Timed out" : "Compiler unreachable", timedOut
-        ? "Compilation exceeded the time limit. Try a shorter program."
-        : `Could not reach the hosted compiler. ${error instanceof Error ? error.message : "Network error"}`);
+        ? "That run took too long. Try again with a smaller program."
+        : `The compiler service could not complete this run. ${error instanceof Error ? error.message : "Network error"}`);
     }
   });
+
+async function getCompilerCatalog() {
+  if (compilerCatalogCache && compilerCatalogCache.expiresAt > Date.now()) {
+    return compilerCatalogCache.compilers;
+  }
+
+  if (!compilerCatalogRequest) {
+    compilerCatalogRequest = (async () => {
+      const response = await fetch(`${WANDBOX}/list.json`, {
+        signal: AbortSignal.timeout(6_000),
+      });
+      if (!response.ok) throw new Error(`Compiler catalog returned HTTP ${response.status}.`);
+      const compilers = await response.json() as Array<{
+        name: string;
+        language: string;
+        version: string;
+      }>;
+      compilerCatalogCache = {
+        compilers,
+        expiresAt: Date.now() + CATALOG_TTL_MS,
+      };
+      return compilers;
+    })().finally(() => {
+      compilerCatalogRequest = null;
+    });
+  }
+
+  return compilerCatalogRequest;
+}
 
 const runSchema = z.object({
   channel,
