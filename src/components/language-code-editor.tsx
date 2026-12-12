@@ -43,11 +43,13 @@ function completionSource(items: LanguageCompletion[]) {
     info: item.documentation,
   }));
   return (context: CompletionContext) => {
-    const word = context.matchBefore(/[\w:!]+/);
-    if (!word && !context.explicit) return null;
+    // Offer completions as soon as a user starts a token, but never open the
+    // full catalog just because the cursor is sitting after whitespace.
+    const word = context.matchBefore(/[\w:!.]+/);
+    if ((!word || !word.text) && !context.explicit) return null;
     const prefix = word?.text.toLowerCase() ?? "";
     const matches = options.filter((option) => option.label.toLowerCase().startsWith(prefix));
-    return matches.length ? { from: word?.from ?? context.pos, options: matches, validFor: /[\w:!]*/ } : null;
+    return matches.length ? { from: word?.from ?? context.pos, options: matches, validFor: /[\w:!.]*/ } : null;
   };
 }
 
@@ -95,7 +97,14 @@ export function LanguageCodeEditor({
           EditorState.tabSize.of(4),
           bracketMatching(),
           closeBrackets(),
-          autocompletion({ override: [completionSource(items)], maxRenderedOptions: 12 }),
+          autocompletion({
+            override: [completionSource(items)],
+            maxRenderedOptions: 6,
+            activateOnTyping: true,
+            selectOnOpen: false,
+            closeOnBlur: true,
+            icons: false,
+          }),
           syntaxHighlighting(kilnHighlight),
           ...languageMode(languageId),
           processing.current.of([]),
@@ -127,8 +136,21 @@ export function LanguageCodeEditor({
             "&.cm-focused": { outline: "none" },
             ".cm-cursor, .cm-dropCursor": { borderLeftColor: "#b7f35b" },
             "&.cm-focused .cm-selectionBackground, .cm-selectionBackground": { backgroundColor: "#b7f35b2e" },
-            ".cm-tooltip": { backgroundColor: "#101720", color: "#eef3f8", border: "1px solid #304152" },
-            ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "#151f2a", color: "#eef3f8" },
+            ".cm-tooltip-autocomplete": {
+              backgroundColor: "#171326f2",
+              color: "#f3efff",
+              border: "1px solid #8c6ce65c",
+              borderRadius: "10px",
+              boxShadow: "0 12px 32px #09051080",
+              maxWidth: "min(300px, calc(100vw - 32px))",
+              overflow: "hidden",
+              backdropFilter: "blur(14px)",
+            },
+            ".cm-tooltip-autocomplete ul": { fontFamily: '"DM Mono", monospace', maxHeight: "176px" },
+            ".cm-tooltip-autocomplete ul li": { padding: "5px 9px", lineHeight: "1.4", fontSize: "11px" },
+            ".cm-tooltip-autocomplete ul li[aria-selected]": { backgroundColor: "#7956d833", color: "#fff" },
+            ".cm-completionLabel": { color: "#f3efff" },
+            ".cm-completionDetail": { color: "#a99cc8", fontStyle: "normal", marginLeft: "8px" },
             ".cm-processing-line": { backgroundColor: "#b7f35b12" },
             ".cm-processing-gutter": { color: "#b7f35b", textShadow: "0 0 10px #b7f359aa" },
           }, { dark: true }),
