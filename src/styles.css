@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Instrument+Serif:ital@1&family=Space+Grotesk:wght@400;500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
@@ -216,3 +216,9 @@
     background: none;
   }
 }
+
+/* Softer editorial type for the landing and sign-in experience. */
+.kiln-hero h1,.login-showcase h1 { font-weight:500; letter-spacing:-.035em; }
+.kiln-hero h1 em,.login-showcase h1 em,.login-panel h2 em { color:#d1c3ff; font:italic 400 1.12em/1 "Instrument Serif",Georgia,serif; letter-spacing:-.02em; text-shadow:0 0 36px #a17aff38; }
+.language-heading h2 { font-weight:500; letter-spacing:-.025em; }
+.hero-primary,.nav-start { font-weight:600; }
