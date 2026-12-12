@@ -7,7 +7,7 @@ import { UniversalPlayground } from "@/components/universal-playground";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Kiln — A little space to build" },
+      { title: "Kiln — Try an idea. Run it." },
       { name: "description", content: "Try a new language, test an idea, and write code in one focused workspace. Kiln brings 33 language toolchains together." },
       { name: "theme-color", content: "#090713" },
     ],

@@ -222,3 +222,91 @@
 .kiln-hero h1 em,.login-showcase h1 em,.login-panel h2 em { color:#d1c3ff; font:italic 400 1.12em/1 "Instrument Serif",Georgia,serif; letter-spacing:-.02em; text-shadow:0 0 36px #a17aff38; }
 .language-heading h2 { font-weight:500; letter-spacing:-.025em; }
 .hero-primary,.nav-start { font-weight:600; }
+
+/* Kiln's landing page: a quiet editorial surface around the supplied artwork. */
+.kiln-home {
+  --paper: #f1eee8;
+  --paper-deep: #e7e2da;
+  --ink: #282234;
+  --muted-ink: #6d6572;
+  --rule: #30283a24;
+  min-height: 100dvh;
+  color: var(--ink);
+  background: var(--paper);
+  background-image: none;
+  font-family: "DM Sans", sans-serif;
+}
+.kiln-home::after { background: none; }
+.kiln-home .kiln-nav { max-width: 1440px; height: 74px; border-color: var(--rule); }
+.kiln-home .kiln-wordmark { color: var(--ink); font-size: 20px; font-weight: 600; letter-spacing: -1px; }
+.kiln-home .kiln-symbol { width: 30px; height: 30px; border-color: #7055a74a; color: #f6f2ff; background: #584276; box-shadow: none; }
+.kiln-home .kiln-wordmark>span:last-child>span { color: #7055a7; }
+.kiln-home .kiln-nav nav a,.kiln-home .signin-link { color: #645c6a; font-size: 12px; }
+.kiln-home .kiln-nav nav a:hover,.kiln-home .signin-link:hover { color: #583f80; }
+.kiln-home .nav-start { border-color: #55406e; border-radius: 4px; color: #fff!important; background: #514064; box-shadow: none; font-weight: 500; }
+.kiln-home .nav-start:hover,.kiln-home .hero-primary:hover { transform: translateY(-1px); border-color: #30223e; background: #30223e; }
+.kiln-home .kiln-hero { max-width: 1440px; min-height: 610px; padding-top: 62px; padding-bottom: 64px; grid-template-columns: .94fr 1.06fr; gap: clamp(35px, 7vw, 110px); }
+.kiln-home .kiln-hero-copy { max-width: 520px; }
+.kiln-home .hero-eyebrow { padding: 0; border: 0; color: #675780; background: none; font: 500 9px "DM Mono", monospace; letter-spacing: 1.4px; }
+.kiln-home .hero-eyebrow .live-dot { width: 6px; height: 6px; border-radius: 50%; background: #7659a5; box-shadow: none; }
+.kiln-home .kiln-hero h1 { margin: 27px 0 20px; color: #282234; font: 400 clamp(52px, 6.1vw, 82px)/1.03 "Space Grotesk", sans-serif; letter-spacing: -.065em; }
+.kiln-home .kiln-hero h1 em { display: inline-block; color: #60487f; font: italic 400 1.15em/.88 "Instrument Serif", Georgia, serif; letter-spacing: -.025em; text-shadow: none; }
+.kiln-home .kiln-hero-copy>p { max-width: 390px; color: var(--muted-ink); font-size: 14px; line-height: 1.8; }
+.kiln-home .hero-primary { min-height: 45px; padding: 0 15px; border: 1px solid #514064; border-radius: 4px; color: #fff!important; background: #514064; box-shadow: none; font-weight: 500; }
+.kiln-home .hero-secondary { color: #5d5365!important; font-size: 11px; }
+.kiln-home .hero-secondary:hover { color: #31263d!important; }
+.kiln-home .hero-trust { color: #726a76; font-size: 8px; }
+.kiln-home .hero-trust svg { color: #70578f; }
+.kiln-home .hero-grid-glow,.kiln-home .stage-orbit,.kiln-home .stage-glow,.kiln-home .stage-float { display: none; }
+.kiln-home .hero-stage { isolation: isolate; padding: 38px 0; }
+.kiln-home .hero-stage::before { position: absolute; z-index: -1; inset: 0 -6% 0 7%; content: ""; border: 1px solid #5c447866; border-radius: 3px; background: #261537 url("/images/kiln-purple-backdrop.jpeg") 78% 74% / cover no-repeat; box-shadow: 0 18px 45px #3722481c; }
+.kiln-home .stage-editor { width: min(92%, 580px); min-height: 338px; border: 1px solid #ffffff40; border-radius: 7px; background: #110d1de8; box-shadow: 0 22px 58px #140c1c55; transform: none; backdrop-filter: blur(10px); }
+.kiln-home .stage-top { color: #cec5d7; }
+.kiln-home .stage-body pre { color: #eee8f3; }
+.kiln-home .stage-output { border-color: #ffffff20; background: #ffffff08; }
+.kiln-home .home-signals { max-width: 1240px; margin: 0 auto 50px; padding: 18px 0; border: 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule); border-radius: 0; background: transparent; box-shadow: none; backdrop-filter: none; }
+.kiln-home .home-signals>div { padding: 4px 26px; border-color: var(--rule); }
+.kiln-home .home-signals>div:first-child { padding-left: 8px; }
+.kiln-home .home-signals strong { color: #72598c; font-size: 9px; }
+.kiln-home .home-signals b { color: #30283a; font-weight: 500; }
+.kiln-home .home-signals small { color: #756d78; }
+.kiln-home .kiln-language-section { max-width: none; padding: 61px max(24px, calc((100vw - 1240px) / 2)) 73px; border: 0; background: var(--paper-deep); }
+.kiln-home .language-kicker { color: #66527f; font-size: 9px; }
+.kiln-home .language-heading h2 { color: #282234; font: 400 clamp(30px, 3vw, 40px)/1.1 "Space Grotesk", sans-serif; letter-spacing: -.045em; }
+.kiln-home .language-heading p { color: #706875; font-size: 12px; }
+.kiln-home .kiln-search { width: min(280px, 38vw); border-color: #342b3a2b; border-radius: 4px; color: #665d6c; background: #f8f6f1; }
+.kiln-home .kiln-search:focus-within { border-color: #755d98; box-shadow: 0 0 0 3px #755d9814; }
+.kiln-home .kiln-search input { color: #2a2431; }
+.kiln-home .kiln-search input::placeholder,.kiln-home .kiln-search kbd { color: #817986; }
+.kiln-home .kiln-search kbd { border-color: #342b3a25; }
+.kiln-home .kiln-language-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); border: 0; border-top: 1px solid #382e3d30; border-left: 1px solid #382e3d30; border-radius: 0; background: transparent; box-shadow: none; }
+.kiln-home .kiln-language-card { min-height: 76px; gap: 12px; padding: 12px 14px; border: 0; border-right: 1px solid #382e3d30; border-bottom: 1px solid #382e3d30; color: #31293a; background: transparent; }
+.kiln-home .kiln-language-card:hover,.kiln-home .kiln-language-card:focus-visible { background: #ffffff80; }
+.kiln-home .kiln-language-card .language-logo { width: 32px; height: 32px; flex-basis: 32px; border: 0; border-radius: 0; color: #594b67; background: transparent; box-shadow: none; }
+.kiln-home .kiln-language-card .language-logo img { width: 24px; height: 24px; }
+.kiln-home .kiln-language-copy strong { color: #30283a; font-weight: 500; }
+.kiln-home .kiln-language-copy small { color: #766e79; }
+.kiln-home .kiln-language-arrow { color: #7b6d87; }
+.kiln-home .kiln-card-number { color: #817986; }
+.kiln-home .kiln-catalog-foot { color: #706875; }
+.kiln-home .kiln-catalog-foot svg { color: #70578f; }
+.kiln-home .kiln-home-footer { max-width: 1240px; border-color: var(--rule); color: #706875; }
+.kiln-home .kiln-home-footer .kiln-wordmark { color: #30283a; }
+.kiln-home .kiln-home-footer .kiln-symbol { color: #f6f2ff; background: #584276; }
+.kiln-home .kiln-home-footer .kiln-wordmark>span:last-child>span { color: #7055a7; }
+.kiln-home .kiln-home-footer>a:last-child { color: #55406e; }
+@media(max-width:900px) {
+  .kiln-home .kiln-hero { min-height: 550px; }
+  .kiln-home .home-signals { margin-left: 24px; margin-right: 24px; }
+}
+@media(max-width:650px) {
+  .kiln-home .kiln-hero { gap: 35px; padding-top: 48px; }
+  .kiln-home .kiln-hero h1 { font-size: clamp(47px, 12.6vw, 66px); letter-spacing: -.06em; }
+  .kiln-home .hero-stage { padding: 25px 0; }
+  .kiln-home .hero-stage::before { inset: 0 -3% 0 4%; }
+  .kiln-home .stage-editor { width: 94%; min-height: 300px; }
+  .kiln-home .home-signals { padding: 7px 16px; }
+  .kiln-home .home-signals>div,.kiln-home .home-signals>div:first-child,.kiln-home .home-signals>div:last-child { padding: 13px 0; }
+  .kiln-home .kiln-language-section { padding: 48px 18px 54px; }
+  .kiln-home .kiln-language-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
